@@ -15,7 +15,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
         >
-          Secure Academic Certificates on the Blockchain
+          Academic credentials, secured by blockchain.
         </motion.h1>
         <motion.p
           className="mt-4 text-pretty text-muted-foreground md:text-lg"
@@ -23,8 +23,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut", delay: 0.08 }}
         >
-          Issue, verify, and manage academic credentials with transparency and trust. A fast, usable, and modern
-          experience built with best-in-class UI.
+          Issue, manage, and verify academic certificates with cryptographic integrity and transparent verification.
         </motion.p>
 
         <motion.div

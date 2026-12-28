@@ -2,28 +2,64 @@
 
 import type React from "react"
 import { useMemo, useState } from "react"
+import { isHex } from "viem"
+import { useAccount, usePublicClient, useWalletClient } from "wagmi"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { usePublicClient } from "wagmi"
-import { tryDecodeOnChainData, hashCertificate } from "@/lib/cert-utils"
-import { Loader2, ShieldCheck } from "lucide-react"
+import { hashCertificate } from "@/lib/cert-utils"
+import {
+  CERTCHAIN_CONTRACT_ADDRESS,
+  certChainRegistryAbi,
+  isContractConfigured,
+  sepoliaAddressUrl,
+} from "@/lib/contract"
+import { Loader2, ShieldCheck, ShieldX, Ban } from "lucide-react"
 
-type Mode = "tx" | "json"
+type Mode = "hash" | "json"
+type Result = { state: "valid" | "revoked" | "notfound" | "error"; message: string }
 
-const VerifyCertificateForm = () => {
+const NOT_CONFIGURED =
+  "CertChain contract is not configured yet. Deploy contracts/CertChainRegistry.sol to Sepolia and set NEXT_PUBLIC_CERTCHAIN_CONTRACT_ADDRESS. Nothing was checked on-chain."
+
+export function VerifyCertificateForm() {
   const publicClient = usePublicClient()
-  const [mode, setMode] = useState<Mode>("tx")
-  const [txHash, setTxHash] = useState("")
+  const { address, isConnected } = useAccount()
+  const { data: wallet } = useWalletClient()
+  const [mode, setMode] = useState<Mode>("json")
+  const [hashInput, setHashInput] = useState("")
   const [payload, setPayload] = useState("")
-  const [result, setResult] = useState<null | { ok: boolean; message: string }>(null)
+  const [result, setResult] = useState<Result | null>(null)
   const [loading, setLoading] = useState(false)
+  const [revoking, setRevoking] = useState(false)
+  const [lastHash, setLastHash] = useState<`0x${string}` | null>(null)
 
-  const canSubmit = useMemo(() => {
-    return mode === "tx" ? txHash.trim().length > 0 : payload.trim().length > 0
-  }, [mode, txHash, payload])
+  const canSubmit = useMemo(
+    () => (mode === "hash" ? hashInput.trim().length > 0 : payload.trim().length > 0),
+    [mode, hashInput, payload],
+  )
+
+  async function resolveHash(): Promise<`0x${string}`> {
+    if (mode === "hash") {
+      const h = hashInput.trim()
+      if (!isHex(h) || h.length !== 66) throw new Error("Enter a 32-byte certificate hash (0x + 64 hex characters).")
+      return h as `0x${string}`
+    }
+    const obj = JSON.parse(payload)
+    if (obj?.contentHash && isHex(obj.contentHash) && obj.contentHash.length === 66) {
+      if (obj.studentName && obj.institution && obj.course && obj.issueDate && obj.issuer) {
+        const computed = await hashCertificate(obj)
+        if (computed.toLowerCase() !== String(obj.contentHash).toLowerCase()) {
+          throw new Error("Payload fields do not match its contentHash — the certificate data was modified.")
+        }
+        return computed
+      }
+      return obj.contentHash as `0x${string}`
+    }
+    return hashCertificate(obj)
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -31,66 +67,81 @@ const VerifyCertificateForm = () => {
     setLoading(true)
     setResult(null)
     try {
-      if (mode === "tx") {
-        if (!publicClient) throw new Error("No public client")
-        const tx = await publicClient.getTransaction({ hash: txHash.trim() as `0x${string}` })
-        const decoded = tryDecodeOnChainData(tx.input)
-        setResult(
-          decoded
-            ? {
-                ok: true,
-                message: `Valid on-chain envelope • Hash ${decoded.h.slice(0, 10)}… • Block #${tx.blockNumber}`,
-              }
-            : { ok: false, message: "No recognizable certificate payload in tx input." },
-        )
+      if (!isContractConfigured || !CERTCHAIN_CONTRACT_ADDRESS) throw new Error(NOT_CONFIGURED)
+      if (!publicClient) throw new Error("No Sepolia public client available.")
+      const hash = await resolveHash()
+      setLastHash(hash)
+      const [valid, revoked, issuer, issuedAt] = await publicClient.readContract({
+        address: CERTCHAIN_CONTRACT_ADDRESS,
+        abi: certChainRegistryAbi,
+        functionName: "verify",
+        args: [hash],
+      })
+      if (valid) {
+        setResult({
+          state: "valid",
+          message: `Certificate verified on Sepolia. Issuer ${issuer} · Issued ${new Date(Number(issuedAt) * 1000).toLocaleString()} · Hash ${hash}`,
+        })
+      } else if (revoked) {
+        setResult({ state: "revoked", message: `This certificate was registered by ${issuer} but has been revoked. It is not valid.` })
       } else {
-        // JSON verification: require tx hash to compare content hash vs payload
-        const obj = JSON.parse(payload)
-        const computed = await hashCertificate(obj)
-        if (!publicClient) throw new Error("No public client")
-        const tx = await publicClient.getTransaction({ hash: (txHash || "").trim() as `0x${string}` })
-        const decoded = tryDecodeOnChainData(tx.input)
-        if (decoded && decoded.h.toLowerCase() === computed.toLowerCase()) {
-          setResult({
-            ok: true,
-            message: `Content matches on-chain hash • Tx ${tx.hash.slice(0, 10)}… • Block #${tx.blockNumber}`,
-          })
-        } else {
-          setResult({ ok: false, message: "Content does not match the on-chain transaction." })
-        }
+        setResult({
+          state: "notfound",
+          message: "No certificate with this hash is registered in the CertChain contract. It may be modified, unissued, or on another network.",
+        })
       }
     } catch (err: any) {
-      setResult({ ok: false, message: err?.shortMessage || err?.message || "Verification failed." })
+      setResult({ state: "error", message: err?.shortMessage || err?.message || "Verification could not be completed." })
     } finally {
       setLoading(false)
     }
   }
 
+  async function onRevoke() {
+    if (!lastHash || revoking) return
+    setRevoking(true)
+    try {
+      if (!isContractConfigured || !CERTCHAIN_CONTRACT_ADDRESS) throw new Error(NOT_CONFIGURED)
+      if (!isConnected || !address || !wallet || !publicClient) {
+        throw new Error("Connect the issuer wallet first — only the certificate issuer or contract owner can revoke.")
+      }
+      const txHash = await wallet.writeContract({
+        account: address,
+        address: CERTCHAIN_CONTRACT_ADDRESS,
+        abi: certChainRegistryAbi,
+        functionName: "revoke",
+        args: [lastHash],
+      })
+      await publicClient.waitForTransactionReceipt({ hash: txHash })
+      setResult({ state: "revoked", message: `Certificate revoked. Tx ${txHash}` })
+    } catch (err: any) {
+      setResult({ state: "error", message: err?.shortMessage || err?.message || "Revocation failed." })
+    } finally {
+      setRevoking(false)
+    }
+  }
+
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant={mode === "tx" ? "default" : "outline"}
-          onClick={() => setMode("tx")}
-          aria-pressed={mode === "tx"}
-        >
-          Verify by Tx Hash
-        </Button>
-        <Button
-          type="button"
-          variant={mode === "json" ? "default" : "outline"}
-          onClick={() => setMode("json")}
-          aria-pressed={mode === "json"}
-        >
+      {!isContractConfigured && (
+        <Alert variant="destructive">
+          <AlertTitle>Contract not configured</AlertTitle>
+          <AlertDescription>{NOT_CONFIGURED}</AlertDescription>
+        </Alert>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant={mode === "json" ? "default" : "outline"} onClick={() => setMode("json")} aria-pressed={mode === "json"}>
           Verify by JSON
+        </Button>
+        <Button type="button" variant={mode === "hash" ? "default" : "outline"} onClick={() => setMode("hash")} aria-pressed={mode === "hash"}>
+          Verify by Hash
         </Button>
       </div>
 
-      {mode === "tx" ? (
+      {mode === "hash" ? (
         <div className="grid gap-1.5">
-          <Label htmlFor="tx-hash">Transaction Hash</Label>
-          <Input id="tx-hash" placeholder="0x..." value={txHash} onChange={(e) => setTxHash(e.target.value)} />
+          <Label htmlFor="cert-hash">Certificate Hash</Label>
+          <Input id="cert-hash" placeholder="0x…" value={hashInput} onChange={(e) => setHashInput(e.target.value)} className="font-mono text-xs" />
         </div>
       ) : (
         <div className="grid gap-1.5">
@@ -99,42 +150,47 @@ const VerifyCertificateForm = () => {
             id="json"
             rows={10}
             className="font-mono text-xs leading-6"
-            placeholder={
-              '{\n  "studentName": "Jane Doe",\n  "institution": "Example University",\n  "course": "BSc CS",\n  "issueDate": "2025-10-05",\n  "grade": "A+",\n  "issuer": "Registrar",\n  "notes": "Optional"\n}'
-            }
+            placeholder={'{\n  "studentName": "Jane Doe",\n  "institution": "Example University",\n  "course": "BSc CS",\n  "issueDate": "2026-01-15",\n  "issuer": "Registrar"\n}'}
             value={payload}
             onChange={(e) => setPayload(e.target.value)}
           />
-          <Label htmlFor="tx-hash-json">Transaction Hash</Label>
-          <Input id="tx-hash-json" placeholder="0x..." value={txHash} onChange={(e) => setTxHash(e.target.value)} />
         </div>
       )}
 
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSubmit || loading}>
-          {loading ? (
-            <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-          ) : (
-            <ShieldCheck className="mr-2 size-4" aria-hidden />
-          )}
-          {loading ? "Verifying..." : "Verify"}
+          {loading ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <ShieldCheck className="mr-2 size-4" aria-hidden />}
+          {loading ? "Verifying…" : "Verify"}
         </Button>
+        {result?.state === "valid" && lastHash && (
+          <Button type="button" variant="destructive" onClick={onRevoke} disabled={revoking}>
+            {revoking ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <Ban className="mr-2 size-4" aria-hidden />}
+            Revoke (issuer only)
+          </Button>
+        )}
       </div>
 
       {result && (
-        <Alert variant={result.ok ? "default" : "destructive"}>
-          <AlertTitle>{result.ok ? "Valid" : "Invalid"}</AlertTitle>
-          <AlertDescription>{result.message}</AlertDescription>
+        <Alert variant={result.state === "valid" ? "default" : "destructive"}>
+          {result.state === "valid" ? <ShieldCheck className="size-4" aria-hidden /> : <ShieldX className="size-4" aria-hidden />}
+          <AlertTitle>
+            {result.state === "valid" ? "Verified" : result.state === "revoked" ? "Revoked" : result.state === "notfound" ? "Not found" : "Could not verify"}
+          </AlertTitle>
+          <AlertDescription className="break-all">{result.message}</AlertDescription>
         </Alert>
+      )}
+
+      {CERTCHAIN_CONTRACT_ADDRESS && (
+        <p className="text-xs text-muted-foreground">
+          Registry:{" "}
+          <a className="underline" href={sepoliaAddressUrl(CERTCHAIN_CONTRACT_ADDRESS)} target="_blank" rel="noreferrer">
+            {CERTCHAIN_CONTRACT_ADDRESS}
+          </a>{" "}
+          on Ethereum Sepolia
+        </p>
       )}
     </form>
   )
 }
 
-function truncate(s: string, n = 10) {
-  if (s.length <= n + 2) return s
-  return `${s.slice(0, 6)}…${s.slice(-4)}`
-}
-
-export { VerifyCertificateForm }
 export default VerifyCertificateForm

@@ -14,8 +14,8 @@ export default function Page() {
           <div className="flex items-center gap-3">
             <img src="/placeholder-logo.svg" alt="Academic Chain Logo" className="size-8 rounded-md" />
             <div>
-              <h1 className="text-balance text-2xl font-semibold tracking-tight">Academic Certificates on Chain</h1>
-              <p className="text-sm text-muted-foreground">On-chain testnet demo</p>
+              <h1 className="text-balance text-2xl font-semibold tracking-tight">CertChain</h1>
+              <p className="text-sm text-muted-foreground">Trusted credentials. Verified forever. · Sepolia testnet</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -63,14 +63,14 @@ export default function Page() {
             <div className="text-sm text-muted-foreground">Step 2</div>
             <h3 className="mt-1 text-base font-medium">Issue On‑Chain</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Publish the hash with a 0 ETH transaction, receiving a tx hash and block number.
+              An authorized issuer registers only the certificate hash in the CertChainRegistry contract — no personal data on-chain.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
             <div className="text-sm text-muted-foreground">Step 3</div>
             <h3 className="mt-1 text-base font-medium">Verify</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Verify using the transaction hash or a shared JSON payload.
+              Anyone can verify by certificate hash or JSON payload; revoked certificates report as revoked.
             </p>
           </div>
         </div>

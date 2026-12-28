@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useAccount, usePublicClient, useWalletClient } from "wagmi"
-import { encodeOnChainData, hashCertificate } from "@/lib/cert-utils"
+import { hashCertificate } from "@/lib/cert-utils"
+import { CERTCHAIN_CONTRACT_ADDRESS, certChainRegistryAbi, isContractConfigured, } from "@/lib/contract"
 import { addLocalCert } from "@/lib/local-index"
 import { Loader2, CheckCircle2, Copy, AlertCircle } from "lucide-react"
 import { motion } from "framer-motion"
@@ -85,14 +86,18 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
 
     setLoading(true)
     try {
+      if (!isContractConfigured || !CERTCHAIN_CONTRACT_ADDRESS) {
+        throw new Error(
+          "CertChain contract is not configured yet. Deploy contracts/CertChainRegistry.sol to Sepolia and set NEXT_PUBLIC_CERTCHAIN_CONTRACT_ADDRESS. No transaction was sent.",
+        )
+      }
       const hash = await hashCertificate(form as any)
-      const data = encodeOnChainData(hash)
-
-      const txHash = await wallet.sendTransaction({
+      const txHash = await wallet.writeContract({
         account: address,
-        to: address,
-        value: 0n,
-        data,
+        address: CERTCHAIN_CONTRACT_ADDRESS,
+        abi: certChainRegistryAbi,
+        functionName: "issue",
+        args: [hash],
       })
 
       const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })
@@ -107,6 +112,8 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
           grade: form.grade,
           issuer: form.issuer,
           notes: form.notes,
+          contentHash: hash,
+          txHash,
         },
         null,
         2,
@@ -115,6 +122,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
 
       addLocalCert({
         createdAt: Date.now(),
+        contentHash: hash,
         txHash,
         blockNumber,
         studentName: form.studentName,

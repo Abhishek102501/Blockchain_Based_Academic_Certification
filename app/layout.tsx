@@ -10,9 +10,8 @@ import { Suspense } from "react"
 import { WalletProvider } from "@/components/web3/wallet-provider"
 
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
-  generator: "v0.app",
+  title: "CertChain — Trusted credentials. Verified forever.",
+  description: "Issue, manage, and verify academic certificates with cryptographic integrity on Ethereum Sepolia.",
 }
 
 export default function RootLayout({
@@ -23,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <WalletProvider>
             <Suspense fallback={null}>
               {children}

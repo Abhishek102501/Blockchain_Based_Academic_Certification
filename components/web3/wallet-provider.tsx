@@ -16,7 +16,7 @@ const config = createConfig({
   chains: [sepolia],
   connectors: [injected({ shimDisconnect: true })],
   transports: {
-    [sepolia.id]: http(),
+    [sepolia.id]: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || undefined),
   },
 })
 

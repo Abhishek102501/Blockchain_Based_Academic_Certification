@@ -1,6 +1,7 @@
 export type LocalCert = {
   createdAt: number
   txHash: `0x${string}`
+  contentHash?: `0x${string}`
   blockNumber?: number
   studentName: string
   institution: string
