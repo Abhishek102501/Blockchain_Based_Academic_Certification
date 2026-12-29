@@ -3,9 +3,13 @@
 Issue, manage, and verify academic certificates with cryptographic integrity
 on **Ethereum Sepolia** (testnet).
 
+**Live demo:** https://blockchain-based-academic-certification.onrender.com
+(free Render instance — first load after inactivity may take ~30-50 seconds)
+
 > **Current status — read this first**
-> The `CertChainRegistry` smart contract is implemented but **not deployed
-> yet**, and there is no live demo URL. Until a contract address is set in
+> The frontend is live at the demo link above. The `CertChainRegistry`
+> smart contract is implemented but **not deployed yet**. Until a contract
+> address is set in
 > `NEXT_PUBLIC_CERTCHAIN_CONTRACT_ADDRESS`, the Issue and Verify pages show
 > "contract not configured" and **no transaction is sent**. This app never
 > fabricates transaction hashes or verification results.
