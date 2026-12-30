@@ -12,6 +12,24 @@ import { WalletProvider } from "@/components/web3/wallet-provider"
 export const metadata: Metadata = {
   title: "CertChain — Trusted credentials. Verified forever.",
   description: "Issue, manage, and verify academic certificates with cryptographic integrity on Ethereum Sepolia.",
+  applicationName: "CertChain",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "CertChain — Trusted credentials. Verified forever.",
+    description: "Issue, manage, and verify academic certificates with cryptographic integrity on Ethereum Sepolia.",
+    siteName: "CertChain",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "CertChain — Trusted credentials. Verified forever." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CertChain — Trusted credentials. Verified forever.",
+    description: "Issue, manage, and verify academic certificates with cryptographic integrity on Ethereum Sepolia.",
+    images: ["/og.png"],
+  },
 }
 
 export default function RootLayout({

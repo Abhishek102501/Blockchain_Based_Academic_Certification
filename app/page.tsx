@@ -5,6 +5,7 @@ import ModeToggle from "@/components/mode-toggle"
 import { ConnectButton } from "@/components/wallet/connect-button"
 import { Hero } from "@/components/home/hero"
 import { FeatureCards } from "@/components/home/feature-cards"
+import { CertChainLogo } from "@/components/logo"
 
 export default function Page() {
   return (
@@ -12,9 +13,12 @@ export default function Page() {
       <header className="border-b bg-card">
         <div className="mx-auto max-w-5xl px-4 py-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/placeholder-logo.svg" alt="Academic Chain Logo" className="size-8 rounded-md" />
+            <CertChainLogo className="size-11 shrink-0 drop-shadow-[0_0_18px_rgba(34,211,238,0.35)]" />
             <div>
-              <h1 className="text-balance text-2xl font-semibold tracking-tight">CertChain</h1>
+              <h1 className="text-balance text-2xl font-semibold tracking-tight">
+                Cert
+                <span className="bg-gradient-to-r from-cyan-400 to-teal-300 bg-clip-text text-transparent">Chain</span>
+              </h1>
               <p className="text-sm text-muted-foreground">Trusted credentials. Verified forever. · Sepolia testnet</p>
             </div>
           </div>
