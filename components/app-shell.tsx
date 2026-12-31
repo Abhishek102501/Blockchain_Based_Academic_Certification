@@ -15,17 +15,17 @@ export default function AppShell() {
   const [view, setView] = useState<View>("issue")
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-8">
+    <section className="mx-auto w-full max-w-5xl overflow-x-clip px-4 py-6 sm:px-6 sm:py-8">
       <nav aria-label="Primary" className="mb-6">
         <Tabs value={view} onValueChange={(v) => setView(v as View)}>
-          <TabsList>
-            <TabsTrigger value="issue" aria-pressed={view === "issue"} className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
+            <TabsTrigger value="issue" aria-pressed={view === "issue"} className="flex min-w-0 items-center gap-1.5 px-2 text-[13px] sm:gap-2 sm:px-3 sm:text-sm">
               <IdCard className="size-4" aria-hidden /> Issue
             </TabsTrigger>
-            <TabsTrigger value="verify" aria-pressed={view === "verify"} className="flex items-center gap-2">
+            <TabsTrigger value="verify" aria-pressed={view === "verify"} className="flex min-w-0 items-center gap-1.5 px-2 text-[13px] sm:gap-2 sm:px-3 sm:text-sm">
               <ShieldCheck className="size-4" aria-hidden /> Verify
             </TabsTrigger>
-            <TabsTrigger value="list" aria-pressed={view === "list"} className="flex items-center gap-2">
+            <TabsTrigger value="list" aria-pressed={view === "list"} className="flex min-w-0 items-center gap-1.5 px-2 text-[13px] sm:gap-2 sm:px-3 sm:text-sm">
               <List className="size-4" aria-hidden /> My Certificates
             </TabsTrigger>
           </TabsList>
@@ -33,7 +33,7 @@ export default function AppShell() {
       </nav>
 
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="min-w-0 p-4 sm:p-6">
           <AnimatePresence mode="wait">
             {view === "issue" && (
               <motion.div

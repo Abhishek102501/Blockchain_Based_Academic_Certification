@@ -29,8 +29,8 @@ const items = [
 
 export function FeatureCards() {
   return (
-    <section className="container mx-auto px-4 pb-12 md:pb-16">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((item, i) => {
           const Icon = item.icon
           return (
@@ -41,14 +41,14 @@ export function FeatureCards() {
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.25, ease: "easeOut", delay: i * 0.05 }}
             >
-              <Card className="h-full border bg-card p-5 text-card-foreground">
+              <Card className="h-full border bg-card p-4 text-card-foreground sm:p-5">
                 <div className="flex items-start gap-3">
-                  <span className="inline-flex rounded-md border bg-muted p-2 text-muted-foreground">
+                  <span className="inline-flex shrink-0 rounded-md border bg-muted p-2 text-muted-foreground">
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-base font-medium">{item.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
+                    <p className="mt-1 text-sm break-words text-muted-foreground">{item.desc}</p>
                   </div>
                 </div>
               </Card>

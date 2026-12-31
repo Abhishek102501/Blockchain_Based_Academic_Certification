@@ -15,8 +15,8 @@ export default function ModeToggle() {
 
   if (!isMounted) {
     return (
-      <div className="flex items-center gap-2" role="group" aria-label="Theme toggle">
-        <Label htmlFor="theme-toggle" className="text-sm text-muted-foreground">
+      <div className="flex min-h-11 items-center gap-2" role="group" aria-label="Theme toggle">
+        <Label htmlFor="theme-toggle" className="sr-only text-sm text-muted-foreground sm:not-sr-only">
           Dark mode
         </Label>
         <div className="peer data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-input" />
@@ -27,8 +27,8 @@ export default function ModeToggle() {
   const isDark = theme === "system" ? systemTheme === "dark" : theme === "dark"
 
   return (
-    <div className="flex items-center gap-2" role="group" aria-label="Theme toggle">
-      <Label htmlFor="theme-toggle" className="text-sm text-muted-foreground">
+    <div className="flex min-h-11 items-center gap-2" role="group" aria-label="Theme toggle">
+      <Label htmlFor="theme-toggle" className="sr-only text-sm text-muted-foreground sm:not-sr-only">
         Dark mode
       </Label>
       <Switch

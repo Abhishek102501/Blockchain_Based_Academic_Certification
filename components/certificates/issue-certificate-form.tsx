@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useAccount, usePublicClient, useWalletClient } from "wagmi"
+import { sepolia } from "viem/chains"
 import { hashCertificate } from "@/lib/cert-utils"
 import { CERTCHAIN_CONTRACT_ADDRESS, certChainRegistryAbi, isContractConfigured, } from "@/lib/contract"
 import { addLocalCert } from "@/lib/local-index"
@@ -93,6 +94,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
       }
       const hash = await hashCertificate(form as any)
       const txHash = await wallet.writeContract({
+        chain: sepolia,
         account: address,
         address: CERTCHAIN_CONTRACT_ADDRESS,
         abi: certChainRegistryAbi,
@@ -174,7 +176,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form onSubmit={onSubmit} className="grid min-w-0 gap-4">
       <p className="text-xs text-muted-foreground">* Required fields</p>
 
       {lastError && (
@@ -185,11 +187,11 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
           transition={{ duration: 0.2 }}
         >
           <AlertCircle className="size-4 flex-shrink-0 text-red-600 dark:text-red-400 mt-0.5" aria-hidden />
-          <p className="text-sm text-red-800 dark:text-red-200">{lastError}</p>
+          <p className="min-w-0 text-sm break-words [overflow-wrap:anywhere] text-red-800 dark:text-red-200">{lastError}</p>
         </motion.div>
       )}
 
-      <div className="grid gap-1.5">
+      <div className="grid min-w-0 gap-1.5">
         <Label htmlFor="studentName">Student Name *</Label>
         <Input
           id="studentName"
@@ -199,8 +201,8 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
         />
       </div>
 
-      <div className="grid gap-1.5 md:grid-cols-2 md:gap-4">
-        <div className="grid gap-1.5">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="institution">Institution *</Label>
           <Input
             id="institution"
@@ -209,7 +211,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
             placeholder="University name"
           />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="course">Course *</Label>
           <Input
             id="course"
@@ -220,8 +222,8 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
         </div>
       </div>
 
-      <div className="grid gap-1.5 md:grid-cols-2 md:gap-4">
-        <div className="grid gap-1.5">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="issueDate">Issue Date *</Label>
           <Input
             id="issueDate"
@@ -230,7 +232,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
             onChange={(e) => update("issueDate", e.target.value)}
           />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="grade">Grade</Label>
           <Input
             id="grade"
@@ -241,7 +243,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
         </div>
       </div>
 
-      <div className="grid gap-1.5">
+      <div className="grid min-w-0 gap-1.5">
         <Label htmlFor="issuer">Issuer *</Label>
         <Input
           id="issuer"
@@ -251,7 +253,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
         />
       </div>
 
-      <div className="grid gap-1.5">
+      <div className="grid min-w-0 gap-1.5">
         <Label htmlFor="notes">Notes</Label>
         <Textarea
           id="notes"
@@ -261,7 +263,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
         />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         <AnimatedButton
           type="submit"
           disabled={!isValid || loading || !isConnected}
@@ -279,7 +281,7 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
             </>
           )}
         </AnimatedButton>
-        {!isConnected && <p className="text-xs text-destructive">Wallet connection required</p>}
+        {!isConnected && <p className="text-xs text-destructive sm:text-sm">Wallet connection required</p>}
       </div>
 
       {sharePayload ? (
@@ -293,8 +295,8 @@ export default function IssueCertificateForm({ onIssued }: { onIssued?: () => vo
           <p className="text-xs text-green-800 dark:text-green-200">
             Share this payload with verifiers. They can paste it into the Verify page to match on-chain content.
           </p>
-          <Textarea readOnly value={sharePayload} className="font-mono text-xs leading-6" rows={8} />
-          <Button type="button" variant="outline" onClick={copyPayload}>
+          <Textarea readOnly value={sharePayload} className="max-w-full font-mono text-base leading-6 break-all sm:text-sm" rows={8} />
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={copyPayload}>
             <Copy className="mr-2 size-4" aria-hidden /> Copy Verifier JSON
           </Button>
         </motion.div>

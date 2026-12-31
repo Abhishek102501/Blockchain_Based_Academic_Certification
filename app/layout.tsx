@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { Analytics } from "@vercel/analytics/next"
@@ -10,6 +10,7 @@ import { Suspense } from "react"
 import { WalletProvider } from "@/components/web3/wallet-provider"
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://certchain-mjjo.onrender.com"),
   title: "CertChain — Trusted credentials. Verified forever.",
   description: "Issue, manage, and verify academic certificates with cryptographic integrity on Ethereum Sepolia.",
   applicationName: "CertChain",
@@ -32,6 +33,16 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#080b16" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,7 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className={`min-h-dvh overflow-x-clip font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <WalletProvider>
             <Suspense fallback={null}>

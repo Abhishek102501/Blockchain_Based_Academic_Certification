@@ -4,6 +4,7 @@ import type React from "react"
 import { useMemo, useState } from "react"
 import { isHex } from "viem"
 import { useAccount, usePublicClient, useWalletClient } from "wagmi"
+import { sepolia } from "viem/chains"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
@@ -106,6 +107,7 @@ export function VerifyCertificateForm() {
         throw new Error("Connect the issuer wallet first — only the certificate issuer or contract owner can revoke.")
       }
       const txHash = await wallet.writeContract({
+        chain: sepolia,
         account: address,
         address: CERTCHAIN_CONTRACT_ADDRESS,
         abi: certChainRegistryAbi,
@@ -122,18 +124,18 @@ export function VerifyCertificateForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form onSubmit={onSubmit} className="grid min-w-0 gap-4">
       {!isContractConfigured && (
         <Alert variant="destructive">
           <AlertTitle>Contract not configured</AlertTitle>
           <AlertDescription>{NOT_CONFIGURED}</AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant={mode === "json" ? "default" : "outline"} onClick={() => setMode("json")} aria-pressed={mode === "json"}>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Verification mode">
+        <Button type="button" className="flex-1 sm:flex-none" variant={mode === "json" ? "default" : "outline"} onClick={() => setMode("json")} aria-pressed={mode === "json"}>
           Verify by JSON
         </Button>
-        <Button type="button" variant={mode === "hash" ? "default" : "outline"} onClick={() => setMode("hash")} aria-pressed={mode === "hash"}>
+        <Button type="button" className="flex-1 sm:flex-none" variant={mode === "hash" ? "default" : "outline"} onClick={() => setMode("hash")} aria-pressed={mode === "hash"}>
           Verify by Hash
         </Button>
       </div>
@@ -141,7 +143,7 @@ export function VerifyCertificateForm() {
       {mode === "hash" ? (
         <div className="grid gap-1.5">
           <Label htmlFor="cert-hash">Certificate Hash</Label>
-          <Input id="cert-hash" placeholder="0x…" value={hashInput} onChange={(e) => setHashInput(e.target.value)} className="font-mono text-xs" />
+          <Input id="cert-hash" placeholder="0x…" value={hashInput} onChange={(e) => setHashInput(e.target.value)} className="font-mono text-base break-all sm:text-sm" autoComplete="off" autoCapitalize="off" spellCheck={false} />
         </div>
       ) : (
         <div className="grid gap-1.5">
@@ -149,7 +151,7 @@ export function VerifyCertificateForm() {
           <Textarea
             id="json"
             rows={10}
-            className="font-mono text-xs leading-6"
+            className="max-w-full font-mono text-base leading-6 break-all sm:text-sm" autoComplete="off" autoCapitalize="off" spellCheck={false}
             placeholder={'{\n  "studentName": "Jane Doe",\n  "institution": "Example University",\n  "course": "BSc CS",\n  "issueDate": "2026-01-15",\n  "issuer": "Registrar"\n}'}
             value={payload}
             onChange={(e) => setPayload(e.target.value)}
@@ -157,13 +159,13 @@ export function VerifyCertificateForm() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={!canSubmit || loading}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <Button type="submit" className="w-full sm:w-auto" disabled={!canSubmit || loading}>
           {loading ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <ShieldCheck className="mr-2 size-4" aria-hidden />}
           {loading ? "Verifying…" : "Verify"}
         </Button>
         {result?.state === "valid" && lastHash && (
-          <Button type="button" variant="destructive" onClick={onRevoke} disabled={revoking}>
+          <Button type="button" variant="destructive" className="w-full sm:w-auto" onClick={onRevoke} disabled={revoking}>
             {revoking ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <Ban className="mr-2 size-4" aria-hidden />}
             Revoke (issuer only)
           </Button>
@@ -181,9 +183,9 @@ export function VerifyCertificateForm() {
       )}
 
       {CERTCHAIN_CONTRACT_ADDRESS && (
-        <p className="text-xs text-muted-foreground">
+        <p className="min-w-0 text-xs break-all text-muted-foreground">
           Registry:{" "}
-          <a className="underline" href={sepoliaAddressUrl(CERTCHAIN_CONTRACT_ADDRESS)} target="_blank" rel="noreferrer">
+          <a className="underline break-all" href={sepoliaAddressUrl(CERTCHAIN_CONTRACT_ADDRESS)} target="_blank" rel="noreferrer">
             {CERTCHAIN_CONTRACT_ADDRESS}
           </a>{" "}
           on Ethereum Sepolia

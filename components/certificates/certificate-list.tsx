@@ -14,8 +14,8 @@ export default function CertificateList() {
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium">Issued (this device)</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="min-w-0 text-base font-medium break-words sm:text-lg">Issued (this device)</h2>
         <Button variant="outline" onClick={() => setTick((t) => t + 1)}>
           <RefreshCw className="mr-2 size-4" aria-hidden />
           Refresh
@@ -23,13 +23,13 @@ export default function CertificateList() {
       </div>
 
       {data?.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {data.map((c) => (
-            <Card key={c.txHash} className="overflow-hidden">
+            <Card key={c.txHash} className="min-w-0 overflow-hidden">
               <CardHeader>
-                <CardTitle className="text-pretty">{c.studentName}</CardTitle>
+                <CardTitle className="text-pretty break-words">{c.studentName}</CardTitle>
               </CardHeader>
-              <CardContent className="grid gap-2 text-sm">
+              <CardContent className="grid min-w-0 gap-2 text-sm">
                 <Row label="Institution" value={c.institution} />
                 <Row label="Course" value={c.course} />
                 <Row label="Issued" value={c.issueDate} />
@@ -58,11 +58,11 @@ function Row({ label, value, copyable, full }: { label: string; value: string; c
     toast({ title: "Copied", description: `${label} copied to clipboard.` })
   }
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="ml-auto font-mono text-xs">{value}</span>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="ml-auto min-w-0 text-right font-mono text-xs break-all" title={full ?? value}>{value}</span>
       {copyable ? (
-        <Button variant="outline" size="sm" onClick={copy} className="bg-transparent">
+        <Button variant="outline" size="sm" onClick={copy} className="shrink-0 bg-transparent">
           <Copy className="mr-2 size-4" aria-hidden /> Copy
         </Button>
       ) : null}

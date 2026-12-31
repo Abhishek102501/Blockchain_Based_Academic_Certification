@@ -35,7 +35,7 @@ export default function InteractiveHome() {
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <motion.div {...hoverScale}>
-              <Button asChild className="min-w-40">
+              <Button asChild className="w-full sm:w-auto sm:min-w-40">
                 <Link href="/issue" aria-label="Go to Issue Certificate">
                   Issue Certificate
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
@@ -44,7 +44,7 @@ export default function InteractiveHome() {
             </motion.div>
 
             <motion.div {...hoverScale}>
-              <Button asChild variant="secondary" className="min-w-40">
+              <Button asChild variant="secondary" className="w-full sm:w-auto sm:min-w-40">
                 <Link href="/verify" aria-label="Go to Verify Certificate">
                   Verify Certificate
                 </Link>
@@ -52,7 +52,7 @@ export default function InteractiveHome() {
             </motion.div>
 
             <motion.div {...hoverScale}>
-              <Button asChild variant="outline" className="min-w-40 bg-transparent">
+              <Button asChild variant="outline" className="w-full bg-transparent sm:w-auto sm:min-w-40">
                 <Link href="/certificates" aria-label="View My Certificates">
                   My Certificates
                 </Link>
@@ -152,7 +152,7 @@ export default function InteractiveHome() {
 
         <div className="mt-8 flex justify-center">
           <motion.div {...hoverScale}>
-            <Button asChild size="lg" className="min-w-44">
+            <Button asChild size="lg" className="w-full sm:w-auto sm:min-w-44">
               <Link href="/issue" aria-label="Start issuing a certificate">
                 Get Started
                 <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
