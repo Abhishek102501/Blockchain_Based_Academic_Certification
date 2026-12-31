@@ -1,15 +1,17 @@
 # CertChain — Trusted credentials. Verified forever.
 
-Issue, manage, and verify academic certificates with cryptographic integrity
-on **Ethereum Sepolia** (testnet).
+![CertChain](public/og.png)
 
-**Live demo:** https://blockchain-based-academic-certification.onrender.com
-(free Render instance — first load after inactivity may take ~30-50 seconds)
+**Live demo:** https://certchain-mjjo.onrender.com/
+
+Issue, manage, and verify academic certificates with cryptographic integrity
+on **Ethereum Sepolia** (testnet). Highly responsive from 320px phones to
+desktop, with MetaMask connect (Sepolia switch prompt, clear error states,
+and an "Open in MetaMask app" path on mobile browsers).
 
 > **Current status — read this first**
-> The frontend is live at the demo link above. The `CertChainRegistry`
-> smart contract is implemented but **not deployed yet**. Until a contract
-> address is set in
+> The app is live (link above), but the `CertChainRegistry` smart contract
+> is implemented and **not deployed yet**. Until a contract address is set in
 > `NEXT_PUBLIC_CERTCHAIN_CONTRACT_ADDRESS`, the Issue and Verify pages show
 > "contract not configured" and **no transaction is sent**. This app never
 > fabricates transaction hashes or verification results.
@@ -60,7 +62,7 @@ wagmi + viem (Sepolia) · Solidity ^0.8.24
 ## Run locally
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 cp .env.example .env.local
 npm run dev
 ```
@@ -108,3 +110,11 @@ See `.env.example`. Summary:
 ## Repository
 
 https://github.com/Abhishek102501/Blockchain_Based_Academic_Certification
+
+
+## WalletConnect (optional)
+
+MetaMask (injected) works out of the box. For QR-code / mobile
+WalletConnect, create a free project ID at https://cloud.reown.com and set
+`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` in your environment (see
+`.env.example`), then redeploy.
